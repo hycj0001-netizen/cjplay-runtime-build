@@ -14,13 +14,19 @@ jobs:
           uname -m
           sw_vers
           df -h
+          xcodebuild -showsdks | head -20
       - name: Free disk
         run: |
-          sudo rm -rf /Users/runner/Library/Android /Users/runner/Library/Caches/Homebrew /Users/runner/.gradle /Applications/Xcode_16*.app /Library/Developer/CoreSimulator/Images 2>/dev/null || true
+          sudo rm -rf /Users/runner/Library/Android /Users/runner/Library/Caches/Homebrew /Users/runner/.gradle /Library/Developer/CoreSimulator/Images 2>/dev/null || true
           df -h
+          xcodebuild -version
       - name: Install build tools
         run: |
           brew install autoconf automake libtool cmake ninja pkg-config || true
+          uname -m
+          xcrun --sdk iphoneos --show-sdk-path
+      - name: Install JDK 19
+        run: |
           ARCH=$(uname -m)
           if [ "$ARCH" = "arm64" ]; then JDK_ARCH=aarch64; else JDK_ARCH=x64; fi
           curl -fsSL "https://api.adoptium.net/v3/binary/latest/19/ga/mac/$JDK_ARCH/jdk/hotspot/normal/eclipse" -o /tmp/jdk19.tar.gz
@@ -52,6 +58,7 @@ jobs:
         working-directory: yingxia
         run: |
           export JAVA_HOME=/tmp/jdk19/Contents/Home
+          xcrun --sdk iphoneos --show-sdk-path
           JOBS=3 Scripts/build-apple-jvm.sh ios
           df -h
       - name: Build Apple native bindings
